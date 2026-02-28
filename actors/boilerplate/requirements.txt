@@ -1,0 +1,10 @@
+# Apify SDK for Python
+apify~=2.2
+apify-client~=1.8
+
+# HTTP client — useful for most scraping tasks
+httpx[http2]~=0.27
+
+# HTML parsing
+beautifulsoup4~=4.12
+lxml~=5.2

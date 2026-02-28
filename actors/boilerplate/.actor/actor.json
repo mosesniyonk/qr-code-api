@@ -1,0 +1,32 @@
+{
+  "actorSpecification": 1,
+  "name": "my-actor",
+  "title": "My Actor",
+  "description": "A short description of what this Actor does. Update before publishing to Apify Store.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "environmentVariables": {},
+  "dockerfile": "./Dockerfile",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Actor results",
+      "description": "Results produced by the Actor.",
+      "views": {
+        "overview": {
+          "title": "Results",
+          "transformation": { "fields": ["url", "title", "data"] },
+          "display": {
+            "component": "table",
+            "columns": [
+              { "label": "URL", "field": "url" },
+              { "label": "Title", "field": "title" },
+              { "label": "Data", "field": "data" }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
