@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code API — Generate Beautiful, Styled QR Codes</title>
+  <meta name="description" content="Create unique QR codes with custom logos, colors, and designs. Generate high-quality QR codes in PNG, JPG, and SVG for print and professional use." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0A0E1A;
+      --bg-card: #111827;
+      --bg-card-hover: #1A2236;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --accent: #6366F1;
+      --accent-light: #818CF8;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --green: #10B981;
+      --pink: #EC4899;
+      --orange: #F59E0B;
+      --border: #1E293B;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Nav ────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 14, 26, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--accent-light); }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--accent);
+      color: white !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--accent-light); }
+
+    /* ── Hero ───────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; max-width: 720px; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--accent-glow);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: var(--accent-light);
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--accent-light), var(--pink), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+    }
+    .btn-primary:hover {
+      background: var(--accent-light);
+      box-shadow: 0 0 40px rgba(99, 102, 241, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    /* ── Sections ───────────────────────────────────────────── */
+    section {
+      padding: 5rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      color: var(--accent-light);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin-bottom: 3rem;
+    }
+
+    /* ── Features Grid ──────────────────────────────────────── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      transition: all 0.25s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .icon-purple { background: rgba(99, 102, 241, 0.15); }
+    .icon-green { background: rgba(16, 185, 129, 0.15); }
+    .icon-pink { background: rgba(236, 72, 153, 0.15); }
+    .icon-orange { background: rgba(245, 158, 11, 0.15); }
+
+    /* ── Code Block ─────────────────────────────────────────── */
+    .demo-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .code-block {
+      background: #0D1117;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .code-header {
+      padding: 0.75rem 1.25rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .code-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-dots span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .code-dots span:nth-child(1) { background: #FF5F57; }
+    .code-dots span:nth-child(2) { background: #FEBC2E; }
+    .code-dots span:nth-child(3) { background: #28C840; }
+
+    .code-lang {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-family: monospace;
+    }
+
+    .code-block pre {
+      padding: 1.5rem;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    .code-block code {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      color: #E6EDF3;
+    }
+
+    .code-block .comment { color: #6E7681; }
+    .code-block .string { color: #A5D6FF; }
+    .code-block .key { color: #7EE787; }
+    .code-block .value { color: #FFA657; }
+    .code-block .method { color: #D2A8FF; }
+
+    .demo-info h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+    .demo-info p { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 1.05rem; }
+
+    .demo-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .demo-features li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .demo-features li::before {
+      content: '✓';
+      color: var(--green);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* ── Formats ────────────────────────────────────────────── */
+    .formats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .format-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      transition: all 0.25s;
+    }
+
+    .format-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .format-ext {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .format-card h3 { margin-bottom: 0.5rem; }
+    .format-card p { color: var(--text-muted); font-size: 0.9rem; }
+
+    .ext-png { color: var(--accent-light); }
+    .ext-jpg { color: var(--pink); }
+    .ext-svg { color: var(--green); }
+
+    /* ── Endpoints Table ────────────────────────────────────── */
+    .endpoints-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .endpoints-table th {
+      text-align: left;
+      padding: 1rem 1.5rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .endpoints-table td {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .endpoints-table tr:last-child td { border-bottom: none; }
+
+    .method-badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .method-get { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .method-post { background: rgba(99, 102, 241, 0.15); color: var(--accent-light); }
+
+    .endpoint-path {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    /* ── CTA Section ────────────────────────────────────────── */
+    .cta-section {
+      text-align: center;
+      padding: 6rem 2rem;
+      position: relative;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-section .section-title { max-width: 500px; margin: 0 auto 1rem; }
+    .cta-section .section-subtitle { margin: 0 auto 2.5rem; }
+
+    /* ── Footer ─────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer a { color: var(--accent-light); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ─────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .demo-section { grid-template-columns: 1fr; }
+      .formats-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding: 7rem 1.5rem 3rem; }
+      section { padding: 3rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navigation ──────────────────────────────────────── -->
+  <nav>
+    <a class="nav-logo" href="#">QR<span>code</span>API</a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#formats">Formats</a></li>
+      <li><a href="#endpoints">Endpoints</a></li>
+      <li><a href="https://github.com/mosesniyonk/qr-code-api" class="nav-cta">GitHub →</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── Hero ────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">✨ Open Source QR Code Generator</div>
+      <h1>Generate <span class="gradient">beautiful QR codes</span> with your API</h1>
+      <p>Create unique QR codes with custom logos, colors, and designs. Export as PNG, JPG, or SVG in print-ready quality.</p>
+      <div class="hero-buttons">
+        <a href="#demo" class="btn btn-primary">See it in action</a>
+        <a href="https://github.com/mosesniyonk/qr-code-api" class="btn btn-secondary">⭐ Star on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Features ────────────────────────────────────────── -->
+  <section id="features">
+    <p class="section-label">Features</p>
+    <h2 class="section-title">Everything you need for QR codes</h2>
+    <p class="section-subtitle">A complete API for generating customizable, high-quality QR codes for any use case.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon icon-purple">🎨</div>
+        <h3>Custom Colors</h3>
+        <p>Use any hex color for the foreground and background. Create QR codes that match your brand identity perfectly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-green">🖼️</div>
+        <h3>Logo Embedding</h3>
+        <p>Upload a logo or pass it as base64. It's automatically centered with a clean background padding.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-pink">🔵</div>
+        <h3>Dot Styles</h3>
+        <p>Choose between classic square, circular dots, or rounded modules for a modern, unique look.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-orange">📐</div>
+        <h3>Multiple Formats</h3>
+        <p>Export as PNG and JPG for web, or SVG vector for infinite scalability and crisp print output.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-green">📏</div>
+        <h3>Print Quality</h3>
+        <p>Generate up to 4096×4096px for high-resolution printing on business cards, posters, and packaging.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-purple">⚡</div>
+        <h3>Fast & Reliable</h3>
+        <p>Powered by Sharp image processing. Rate-limited, secured with Helmet, and production-ready out of the box.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Demo ────────────────────────────────────────────── -->
+  <section id="demo">
+    <p class="section-label">Quick Start</p>
+    <h2 class="section-title">Generate a QR code in seconds</h2>
+    <p class="section-subtitle">A single API call is all it takes. Use GET for quick codes, POST for full customization.</p>
+
+    <div class="demo-section">
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">cURL</span>
+        </div>
+        <pre><code><span class="comment"># Simple QR code</span>
+curl <span class="string">"http://localhost:3000/api/v1/qrcode/generate\
+?data=https://github.com"</span> -o qr.png
+
+<span class="comment"># Styled with colors &amp; dots</span>
+curl -X POST <span class="string">http://localhost:3000/api/v1/qrcode/generate</span> \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{
+    <span class="key">"data"</span>: <span class="value">"https://github.com"</span>,
+    <span class="key">"size"</span>: <span class="value">1024</span>,
+    <span class="key">"format"</span>: <span class="value">"svg"</span>,
+    <span class="key">"foreground"</span>: <span class="value">"#6366F1"</span>,
+    <span class="key">"background"</span>: <span class="value">"#F1F5F9"</span>,
+    <span class="key">"dotStyle"</span>: <span class="value">"rounded"</span>,
+    <span class="key">"margin"</span>: <span class="value">3</span>
+  }'</span> -o qr.svg
+
+<span class="comment"># With logo upload</span>
+curl -X POST <span class="string">http://localhost:3000/api/v1/qrcode/generate</span> \
+  -F <span class="string">"data=https://mysite.com"</span> \
+  -F <span class="string">"logo=@logo.png"</span> \
+  -F <span class="string">"size=1024"</span> \
+  -o qr-logo.png</code></pre>
+      </div>
+
+      <div class="demo-info">
+        <h3>Simple yet powerful</h3>
+        <p>One endpoint handles everything — from basic black-and-white codes to fully branded QR codes with logos and custom styling.</p>
+        <ul class="demo-features">
+          <li>GET for quick generation, POST for full control</li>
+          <li>Upload logos as files or base64 strings</li>
+          <li>SVG output for perfect print quality</li>
+          <li>Error correction up to 30% for logo resilience</li>
+          <li>Input validation with clear error messages</li>
+          <li>Rate limiting and security built-in</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Formats ─────────────────────────────────────────── -->
+  <section id="formats">
+    <p class="section-label">Output Formats</p>
+    <h2 class="section-title">Choose the right format</h2>
+    <p class="section-subtitle">Each format is optimized for its use case — from web thumbnails to large-format prints.</p>
+
+    <div class="formats-grid">
+      <div class="format-card">
+        <div class="format-ext ext-png">.PNG</div>
+        <h3>Portable Network Graphics</h3>
+        <p>Lossless compression. Perfect for web, apps, and digital use. Supports transparency.</p>
+      </div>
+      <div class="format-card">
+        <div class="format-ext ext-jpg">.JPG</div>
+        <h3>JPEG Image</h3>
+        <p>Smallest file size with 95% quality. Great for embedding in documents and emails.</p>
+      </div>
+      <div class="format-card">
+        <div class="format-ext ext-svg">.SVG</div>
+        <h3>Scalable Vector Graphics</h3>
+        <p>Infinitely scalable. The best choice for print materials — business cards, posters, packaging.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Endpoints ───────────────────────────────────────── -->
+  <section id="endpoints">
+    <p class="section-label">API Reference</p>
+    <h2 class="section-title">Endpoints</h2>
+    <p class="section-subtitle">Clean, RESTful API design with versioned endpoints.</p>
+
+    <table class="endpoints-table">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="method-badge method-get">GET</span></td>
+          <td class="endpoint-path">/api/v1/qrcode/generate</td>
+          <td>Quick QR generation via query parameters</td>
+        </tr>
+        <tr>
+          <td><span class="method-badge method-post">POST</span></td>
+          <td class="endpoint-path">/api/v1/qrcode/generate</td>
+          <td>Full generation with logo, colors, and styles</td>
+        </tr>
+        <tr>
+          <td><span class="method-badge method-get">GET</span></td>
+          <td class="endpoint-path">/api/v1/qrcode/formats</td>
+          <td>List supported formats, styles, and options</td>
+        </tr>
+        <tr>
+          <td><span class="method-badge method-get">GET</span></td>
+          <td class="endpoint-path">/health</td>
+          <td>Server health check</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── CTA ─────────────────────────────────────────────── -->
+  <section class="cta-section">
+    <p class="section-label">Get Started</p>
+    <h2 class="section-title">Start generating QR codes today</h2>
+    <p class="section-subtitle">Clone the repo, install dependencies, and you're up and running in under a minute.</p>
+    <div class="hero-buttons">
+      <a href="https://github.com/mosesniyonk/qr-code-api" class="btn btn-primary">View on GitHub →</a>
+      <a href="https://github.com/mosesniyonk/qr-code-api/blob/main/docs/API.md" class="btn btn-secondary">📄 Read the Docs</a>
+    </div>
+  </section>
+
+  <!-- ── Footer ──────────────────────────────────────────── -->
+  <footer>
+    <p>Built with ❤️ by <a href="https://github.com/mosesniyonk">mosesniyonk</a> · <a href="https://github.com/mosesniyonk/qr-code-api">GitHub</a> · MIT License</p>
+  </footer>
+
+</body>
+</html>
